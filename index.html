@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Word Studio</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='white'/%3E%3Ctext x='32' y='47' font-family='Arial' font-size='48' font-weight='bold' text-anchor='middle' fill='%23185abd'%3EW%3C/text%3E%3C/svg%3E">
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: #e9edf3;
+    color: #222;
+}
+
+header {
+    background: #185abd;
+    color: white;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 0 20px;
+}
+
+.logo {
+    background: white;
+    color: #185abd;
+    font-size: 24px;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 5px;
+}
+
+#filename {
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 16px;
+    text-align: center;
+    margin: auto;
+    width: 250px;
+}
+
+.tabs {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #ccc;
+    overflow-x: auto;
+}
+
+.tabs button {
+    padding: 12px 23px;
+    border: none;
+    border-radius: 0;
+    background: white;
+    cursor: pointer;
+}
+
+.tabs button.active {
+    color: #185abd;
+    border-bottom: 3px solid #185abd;
+    font-weight: bold;
+}
+
+.ribbon {
+    background: #fafafa;
+    padding: 12px;
+    min-height: 110px;
+    border-bottom: 1px solid #ccc;
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.ribbon.active {
+    display: flex;
+}
+
+.group {
+    padding: 5px 12px 20px;
+    border-right: 1px solid #ddd;
+    position: relative;
+}
+
+.group-name {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    color: #777;
+}
+
+button, select, input[type="number"] {
+    background: white;
+    border: 1px solid #d3d8df;
+    border-radius: 5px;
+    padding: 8px 11px;
+    margin: 2px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+button:hover {
+    background: #dce9ff;
+    border-color: #185abd;
+}
+
+input[type="color"] {
+    width: 35px;
+    height: 30px;
+    border: none;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.workspace {
+    height: calc(100vh - 240px);
+    overflow: auto;
+    padding: 35px;
+}
+
+#page {
+    width: 794px;
+    min-height: 1123px;
+    background: white;
+    margin: 0 auto;
+    padding: 75px;
+    box-shadow: 0 3px 18px #0002;
+    outline: none;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: break-word;
+    transform-origin: top center;
+}
+
+#page img {
+    max-width: 100%;
+}
+
+#page table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+#page td, #page th {
+    border: 1px solid #777;
+    padding: 10px;
+    min-width: 30px;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: #185abd;
+    color: white;
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.zoom {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dark {
+    background: #252525;
+}
+
+.dark .ribbon,
+.dark .tabs,
+.dark .tabs button {
+    background: #333;
+    color: white;
+}
+
+.dark #page {
+    background: #303030;
+    color: white;
+}
+
+@media print {
+
+    header, .tabs, .ribbon, footer {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+    }
+
+    .workspace {
+        height: auto;
+        overflow: visible;
+        padding: 0;
+    }
+
+    #page {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+        transform: none !important;
+        background: white !important;
+        color: black;
+    }
+
+    @page {
+        size: A4;
+        margin: 20mm;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">W</div>
+    <strong>Word Studio</strong>
+
+    <input id="filename" value="Dokument 1">
+
+    <span id="saveStatus">Bereit</span>
+</header>
+
+<div class="tabs">
+
+    <button onclick="tab('file', this)">Datei</button>
+    <button class="active" onclick="tab('home', this)">Start</button>
+    <button onclick="tab('insert', this)">Einfügen</button>
+    <button onclick="tab('layout', this)">Layout</button>
+    <button onclick="tab('review', this)">Überprüfen</button>
+    <button onclick="tab('view', this)">Ansicht</button>
+
+</div>
+
+<!-- DATEI -->
+
+<div class="ribbon" id="file">
+
+    <button onclick="newDocument()">📄 Neu</button>
+
+    <button onclick="document.getElementById('openFile').click()">
+        📂 Öffnen
+    </button>
+
+    <button onclick="saveDocument()">💾 Speichern</button>
+
+    <button onclick="exportText()">TXT exportieren</button>
+
+    <button onclick="window.print()">🖨 Drucken / PDF</button>
+
+    <input type="file" id="openFile"
+           accept=".html,.htm,.txt"
+           hidden onchange="openDocument(event)">
+
+</div>
+
+<!-- START -->
+
+<div class="ribbon active" id="home">
+
+    <div class="group">
+
+        <button onclick="cmd('undo')">↶</button>
+        <button onclick="cmd('redo')">↷</button>
+
+        <button onclick="copyText()">Kopieren</button>
+        <button onclick="cmd('cut')">✂</button>
+
+        <button onclick="pasteText()">Einfügen</button>
+
+        <div class="group-name">Zwischenablage</div>
+
+    </div>
+
+    <div class="group">
+
+        <select onchange="cmd('fontName', this.value)">
+            <option>Arial</option>
+            <option>Calibri</option>
+            <option>Aptos</option>
+            <option>Times New Roman</option>
+            <option>Verdana</option>
+            <option>Georgia</option>
+            <option>Tahoma</option>
+            <option>Courier New</option>
+            <option>Comic Sans MS</option>
+            <option>Impact</option>
+        </select>
+
+        <select onchange="fontSize(this.value)">
+            <option>8</option>
+            <option>10</option>
+            <option>11</option>
+            <option selected>12</option>
+            <option>14</option>
+            <option>16</option>
+            <option>18</option>
+            <option>20</option>
+            <option>24</option>
+            <option>28</option>
+            <option>36</option>
+            <option>48</option>
+            <option>72</option>
+        </select>
+
+        <br>
+
+        <button onclick="cmd('bold')"><b>F</b></button>
+
+        <button onclick="cmd('italic')"><i>K</i></button>
+
+        <button onclick="cmd('underline')"><u>U</u></button>
+
+        <button onclick="cmd('strikeThrough')"><s>abc</s></button>
+
+        <button onclick="cmd('superscript')">x²</button>
+
+        <button onclick="cmd('subscript')">x₂</button>
+
+        <input type="color" title="Schriftfarbe"
+               onchange="cmd('foreColor', this.value)">
+
+        <input type="color" value="#ffff00"
+               title="Texthervorhebung"
+               onchange="cmd('hiliteColor', this.value)">
+
+        <button onclick="cmd('removeFormat')">Format löschen</button>
+
+        <div class="group-name">Schriftart</div>
+
+    </div>
+
+    <div class="group">
+
+        <button onclick="cmd('justifyLeft')">☰ Links</button>
+        <button onclick="cmd('justifyCenter')">☰ Mitte</button>
+        <button onclick="cmd('justifyRight')">☰ Rechts</button>
+        <button onclick="cmd('justifyFull')">☰ Blocksatz</button>
+
+        <br>
+
+        <button onclick="cmd('insertUnorderedList')">• Liste</button>
+        <button onclick="cmd('insertOrderedList')">1. Liste</button>
+        <button onclick="cmd('indent')">→</button>
+        <button onclick="cmd('outdent')">←</button>
+
+        <div class="group-name">Absatz</div>
+
+    </div>
+
+    <div class="group">
+
+        <select onchange="cmd('formatBlock', this.value)">
+            <option value="p">Standard</option>
+            <option value="h1">Titel</option>
+            <option value="h2">Überschrift 1</option>
+            <option value="h3">Überschrift 2</option>
+            <option value="h4">Überschrift 3</option>
+            <option value="blockquote">Zitat</option>
+            <option value="pre">Code</option>
+        </select>
+
+        <div class="group-name">Formatvorlagen</div>
+
+    </div>
+
+</div>
+
+<!-- EINFÜGEN -->
+
+<div class="ribbon" id="insert">
+
+    <button onclick="document.getElementById('imageFile').click()">
+        🖼 Bilder
+    </button>
+
+    <input type="file" id="imageFile" accept="image/*"
+           hidden onchange="insertImage(event)">
+
+    <button onclick="insertTable()">▦ Tabelle</button>
+
+    <button onclick="insertLink()">🔗 Link</button>
+
+    <button onclick="cmd('insertHorizontalRule')">Horizontale Linie</button>
+
+    <button onclick="insertSymbol()">Ω Symbole</button>
+
+    <button onclick="insertDate()">📅 Datum</button>
+
+    <button onclick="insertPageBreak()">Seitenumbruch</button>
+
+</div>
+
+<!-- LAYOUT -->
+
+<div class="ribbon" id="layout">
+
+    Seitenränder:
+
+    <select onchange="page.style.padding = this.value">
+        <option value="75px">Normal</option>
+        <option value="35px">Schmal</option>
+        <option value="110px">Breit</option>
+    </select>
+
+    Ausrichtung:
+
+    <select onchange="orientation(this.value)">
+        <option value="portrait">Hochformat</option>
+        <option value="landscape">Querformat</option>
+    </select>
+
+    Zeilenabstand:
+
+    <select onchange="page.style.lineHeight = this.value">
+        <option value="1">1,0</option>
+        <option value="1.15">1,15</option>
+        <option value="1.5" selected>1,5</option>
+        <option value="2">2,0</option>
+        <option value="3">3,0</option>
+    </select>
+
+    Seitenfarbe:
+
+    <input type="color" value="#ffffff"
+           onchange="page.style.backgroundColor = this.value">
+
+</div>
+
+<!-- ÜBERPRÜFEN -->
+
+<div class="ribbon" id="review">
+
+    <button onclick="searchText()">🔍 Suchen</button>
+
+    <button onclick="replaceText()">Ersetzen</button>
+
+    <button onclick="toggleSpellcheck()">Rechtschreibprüfung</button>
+
+    <button onclick="statistics()">Wörter zählen</button>
+
+    <button onclick="readText()">🔊 Vorlesen</button>
+
+    <button onclick="speechSynthesis.cancel()">Vorlesen stoppen</button>
+
+</div>
+
+<!-- ANSICHT -->
+
+<div class="ribbon" id="view">
+
+    <button onclick="document.body.classList.toggle('dark')">
+        🌙 Dunkelmodus
+    </button>
+
+    <button onclick="fullscreen()">⛶ Vollbild</button>
+
+    <button onclick="setZoom(100)">100 %</button>
+
+    <button onclick="setZoom(75)">75 %</button>
+
+    <button onclick="setZoom(150)">150 %</button>
+
+</div>
+
+<!-- DOKUMENT -->
+
+<div class="workspace">
+
+    <div id="page"
+         contenteditable="true"
+         spellcheck="true"
+         lang="de">
+    </div>
+
+</div>
+
+<!-- STATUSLEISTE -->
+
+<footer>
+
+    <span id="counter">0 Wörter | 0 Zeichen</span>
+
+    <span>Deutsch (Schweiz)</span>
+
+    <div class="zoom">
+
+        <span>Zoom</span>
+
+        <input type="range" min="50" max="200"
+               value="100" id="zoomSlider"
+               oninput="setZoom(this.value)">
+
+        <span id="zoomValue">100%</span>
+
+    </div>
+
+</footer>
+
+<script>
+
+const page = document.getElementById("page");
+
+let savedRange = null;
+
+// Menüband wechseln
+
+function tab(id, button) {
+
+    document.querySelectorAll(".ribbon").forEach(el => {
+        el.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tabs button").forEach(el => {
+        el.classList.remove("active");
+    });
+
+    document.getElementById(id).classList.add("active");
+
+    button.classList.add("active");
+}
+
+// Textauswahl speichern
+
+document.addEventListener("selectionchange", () => {
+
+    const selection = window.getSelection();
+
+    if (
+        selection.rangeCount &&
+        page.contains(selection.anchorNode) &&
+        page.contains(selection.focusNode)
+    ) {
+        savedRange = selection.getRangeAt(0).cloneRange();
+    }
+
+});
+
+document.querySelectorAll(".ribbon button").forEach(button => {
+    button.addEventListener("mousedown", e => e.preventDefault());
+});
+
+function restoreSelection() {
+
+    page.focus();
+
+    if (savedRange && page.contains(savedRange.commonAncestorContainer)) {
+
+        const selection = window.getSelection();
+
+        selection.removeAllRanges();
+        selection.addRange(savedRange);
+
+    }
+
+}
+
+// Textformatierung
+
+function cmd(command, value = null) {
+
+    restoreSelection();
+
+    document.execCommand(command, false, value);
+
+    update();
+
+}
+
+function fontSize(size) {
+
+    restoreSelection();
+
+    document.execCommand("fontSize", false, "7");
+
+    page.querySelectorAll('font[size="7"]').forEach(el => {
+
+        el.removeAttribute("size");
+
+        el.style.fontSize = size + "pt";
+
+    });
+
+    update();
+
+}
+
+// Kopieren und Einfügen
+
+async function copyText() {
+
+    restoreSelection();
+
+    try {
+
+        await navigator.clipboard.writeText(
+            window.getSelection().toString()
+        );
+
+    } catch {
+
+        document.execCommand("copy");
+
+    }
+
+}
+
+async function pasteText() {
+
+    try {
+
+        const text = await navigator.clipboard.readText();
+
+        cmd("insertText", text);
+
+    } catch {
+
+        alert("Bitte verwende Strg + V zum Einfügen.");
+
+    }
+
+}
+
+// Neues Dokument
+
+function newDocument() {
+
+    if (confirm("Ein neues Dokument erstellen?")) {
+
+        page.innerHTML = "";
+
+        savedRange = null;
+
+        document.getElementById("filename").value = "Dokument 1";
+
+        update();
+
+    }
+
+}
+
+// Dateien speichern
+
+function download(content, type, extension) {
+
+    const blob = new Blob([content], {type});
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+        (document.getElementById("filename").value || "Dokument")
+        + extension;
+
+    link.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+}
+
+function saveDocument() {
+
+    const html = `<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<style>
+body { font-family: Arial; padding: 50px; }
+img { max-width: 100%; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #777; padding: 10px; }
+</style>
+</head>
+<body>${page.innerHTML}</body>
+</html>`;
+
+    download(html, "text/html", ".html");
+
+}
+
+function exportText() {
+
+    download(page.innerText, "text/plain", ".txt");
+
+}
+
+// Dateien öffnen
+
+function openDocument(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+        if (file.name.endsWith(".txt")) {
+
+            page.innerText = reader.result;
+
+        } else {
+
+            const doc = new DOMParser().parseFromString(
+                reader.result, "text/html"
+            );
+
+            doc.querySelectorAll(
+                "script, iframe, object, embed, link, style, svg, form"
+            ).forEach(el => el.remove());
+
+            doc.querySelectorAll("*").forEach(el => {
+
+                [...el.attributes].forEach(attr => {
+
+                    if (
+                        attr.name.startsWith("on") ||
+                        /javascript:/i.test(attr.value) ||
+                        attr.name === "srcdoc"
+                    ) {
+                        el.removeAttribute(attr.name);
+                    }
+
+                });
+
+            });
+
+            page.innerHTML = doc.body.innerHTML;
+
+        }
+
+        savedRange = null;
+
+        document.getElementById("filename").value =
+            file.name.replace(/\.[^.]+$/, "");
+
+        update();
+
+    };
+
+    reader.readAsText(file);
+
+    event.target.value = "";
+
+}
+
+// Bilder einfügen
+
+function insertImage(event) {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+
+        cmd("insertImage", reader.result);
+
+    };
+
+    reader.readAsDataURL(file);
+
+    event.target.value = "";
+
+}
+
+// Tabellen
+
+function insertTable() {
+
+    const rows = parseInt(prompt("Anzahl Zeilen:", "3"));
+    const cols = parseInt(prompt("Anzahl Spalten:", "3"));
+
+    if (!(rows > 0 && rows <= 50 && cols > 0 && cols <= 20)) return;
+
+    let html = "<table><tbody>";
+
+    for (let r = 0; r < rows; r++) {
+
+        html += "<tr>";
+
+        for (let c = 0; c < cols; c++) {
+
+            html += "<td>&nbsp;</td>";
+
+        }
+
+        html += "</tr>";
+
+    }
+
+    html += "</tbody></table><p><br></p>";
+
+    cmd("insertHTML", html);
+
+}
+
+// Links
+
+function insertLink() {
+
+    const url = prompt("Internetadresse:", "https://");
+
+    if (!url || !/^https?:\/\//i.test(url)) return;
+
+    restoreSelection();
+
+    if (window.getSelection().isCollapsed) {
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.textContent = url;
+
+        cmd("insertHTML", link.outerHTML);
+
+    } else {
+
+        cmd("createLink", url);
+
+    }
+
+}
+
+// Symbole
+
+function insertSymbol() {
+
+    const symbol = prompt(
+        "Symbol auswählen oder eingeben:\n© ® ™ € £ Ω π ✓ ★ ♥ →",
+        "©"
+    );
+
+    if (symbol) cmd("insertText", symbol);
+
+}
+
+function insertDate() {
+
+    cmd("insertText", new Date().toLocaleDateString("de-CH"));
+
+}
+
+function insertPageBreak() {
+
+    cmd("insertHTML",
+        '<div style="break-before:page;border-top:1px dashed #aaa;">' +
+        '<br></div><p><br></p>'
+    );
+
+}
+
+// Seitenlayout
+
+function orientation(value) {
+
+    if (value === "landscape") {
+
+        page.style.width = "1123px";
+        page.style.minHeight = "794px";
+
+    } else {
+
+        page.style.width = "794px";
+        page.style.minHeight = "1123px";
+
+    }
+
+}
+
+// Suchen
+
+function searchText() {
+
+    const text = prompt("Welches Wort möchtest du suchen?");
+
+    if (!text) return;
+
+    page.focus();
+
+    const selection = window.getSelection();
+
+    selection.selectAllChildren(page);
+    selection.collapseToStart();
+
+    if (!window.find(text)) {
+
+        alert("Text nicht gefunden.");
+
+    }
+
+}
+
+// Ersetzen
+
+function replaceText() {
+
+    const search = prompt("Welches Wort ersetzen?");
+
+    if (!search) return;
+
+    const replacement = prompt("Ersetzen durch:");
+
+    if (replacement === null) return;
+
+    const walker = document.createTreeWalker(
+        page, NodeFilter.SHOW_TEXT
+    );
+
+    let node;
+
+    while (node = walker.nextNode()) {
+
+        node.textContent =
+            node.textContent.split(search).join(replacement);
+
+    }
+
+    update();
+
+}
+
+// Rechtschreibung
+
+function toggleSpellcheck() {
+
+    page.spellcheck = !page.spellcheck;
+
+    alert(
+        page.spellcheck
+        ? "Rechtschreibprüfung aktiviert"
+        : "Rechtschreibprüfung deaktiviert"
+    );
+
+}
+
+// Wörter zählen
+
+function statistics() {
+
+    const text = page.innerText.trim();
+
+    const words = text ? text.split(/\s+/).length : 0;
+
+    alert(
+        "Wörter: " + words +
+        "\nZeichen: " + text.length +
+        "\nZeichen ohne Leerzeichen: " +
+        text.replace(/\s/g, "").length
+    );
+
+}
+
+// Vorlesen
+
+function readText() {
+
+    speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(page.innerText);
+
+    speech.lang = "de-DE";
+
+    speechSynthesis.speak(speech);
+
+}
+
+// Vollbild
+
+function fullscreen() {
+
+    if (!document.fullscreenElement) {
+
+        document.documentElement.requestFullscreen();
+
+    } else {
+
+        document.exitFullscreen();
+
+    }
+
+}
+
+// Zoom
+
+function setZoom(value) {
+
+    page.style.zoom = value / 100;
+
+    document.getElementById("zoomValue").textContent = value + "%";
+
+    document.getElementById("zoomSlider").value = value;
+
+}
+
+// Automatisches Speichern
+
+function update() {
+
+    const text = page.innerText.trim();
+
+    const words = text ? text.split(/\s+/).length : 0;
+
+    document.getElementById("counter").textContent =
+        words + " Wörter | " + text.length + " Zeichen";
+
+    try {
+
+        localStorage.setItem("wordStudioContent", page.innerHTML);
+
+        localStorage.setItem(
+            "wordStudioName",
+            document.getElementById("filename").value
+        );
+
+        document.getElementById("saveStatus").textContent =
+            "✓ Gespeichert";
+
+    } catch {
+
+        document.getElementById("saveStatus").textContent =
+            "Speicher voll – Datei exportieren";
+
+    }
+
+}
+
+page.addEventListener("input", update);
+
+document.getElementById("filename")
+    .addEventListener("input", update);
+
+// Dokument wiederherstellen
+
+try {
+
+    page.innerHTML =
+        localStorage.getItem("wordStudioContent") || "";
+
+    document.getElementById("filename").value =
+        localStorage.getItem("wordStudioName") || "Dokument 1";
+
+} catch {}
+
+// Tastenkombinationen
+
+document.addEventListener("keydown", event => {
+
+    if (event.ctrlKey && event.key.toLowerCase() === "s") {
+
+        event.preventDefault();
+
+        saveDocument();
+
+    }
+
+    if (event.ctrlKey && event.key.toLowerCase() === "p") {
+
+        event.preventDefault();
+
+        window.print();
+
+    }
+
+});
+
+update();
+
+</script>
+
+</body>
+</html>

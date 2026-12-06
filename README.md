@@ -1,2 +1,0 @@
-# Word-Studio
-Word Studio
